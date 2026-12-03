@@ -11,7 +11,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.Locale;
 import java.util.function.IntConsumer;
@@ -159,14 +158,14 @@ public final class ColorWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int sx = swatchX(), sy = swatchY();
         graphics.fill(sx - 1, sy - 1, sx + SWATCH + 1, sy + SWATCH + 1, 0xFF000000);
         graphics.fill(sx, sy, sx + SWATCH, sy + SWATCH, this.color);
 
         this.box.setPosition(getX() + SWATCH + GAP, getY());
         this.box.setWidth(getWidth() - SWATCH - GAP);
-        this.box.extractRenderState(graphics, mouseX, mouseY, partial);
+        this.box.extractRenderState(graphics);
     }
 
     void renderPicker(final GuiGraphicsExtractor graphics) {
@@ -309,18 +308,18 @@ public final class ColorWidget extends AbstractWidget {
     }
 
     private void updateSV(final double mx, final double my) {
-        this.sat = Mth.clamp((float) (mx - svX()) / SV_SIZE, 0f, 1f);
-        this.val = Mth.clamp(1f - (float) (my - svY()) / SV_SIZE, 0f, 1f);
+        this.sat = Math.clamp((float) (mx - svX()) / SV_SIZE, 0f, 1f);
+        this.val = Math.clamp(1f - (float) (my - svY()) / SV_SIZE, 0f, 1f);
         applyHsv();
     }
 
     private void updateHue(final double my) {
-        this.hue = Mth.clamp((float) (my - hueY()) / SV_SIZE, 0f, 1f);
+        this.hue = Math.clamp((float) (my - hueY()) / SV_SIZE, 0f, 1f);
         applyHsv();
     }
 
     private void updateAlpha(final double my) {
-        float t = Mth.clamp(1f - (float) (my - alphaY()) / SV_SIZE, 0f, 1f);
+        float t = Math.clamp(1f - (float) (my - alphaY()) / SV_SIZE, 0f, 1f);
         this.alphaByte = Math.round(t * 255f);
         applyHsv();
     }

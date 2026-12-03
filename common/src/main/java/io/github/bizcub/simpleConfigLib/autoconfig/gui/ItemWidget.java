@@ -74,7 +74,7 @@ final class ItemWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int border = isFocused() ? 0xFFFFFFFF : 0xFF000000;
         graphics.fill(getX() - 1, getY() - 1, getRight() + 1, getBottom() + 1, border);
         graphics.fill(getX(), getY(), getRight(), getBottom(), active && isHovered ? 0xFF404040 : 0xFF202020);

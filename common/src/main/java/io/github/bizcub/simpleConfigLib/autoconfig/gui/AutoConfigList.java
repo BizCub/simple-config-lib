@@ -177,17 +177,14 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        boolean overPopup = isPopupOpenAt(mouseX, mouseY)
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        boolean overPopup = isPopupOpenAt(graphics.mouseX(), graphics.mouseY())
                 || this.screen instanceof AutoConfigScreen configScreen && configScreen.hasContextMenu();
-        int hoverX = overPopup ? Integer.MIN_VALUE : mouseX;
-        int hoverY = overPopup ? Integer.MIN_VALUE : mouseY;
-
         this.pendingTooltip = null;
-
-        super.extractWidgetRenderState(graphics, hoverX, hoverY, a);
-        for (Row row : this.children()) {
-            row.renderHandle(graphics, hoverX, hoverY, a);
+        if (overPopup) {
+            graphics.extractWithoutMouse(() -> extractRows(graphics));
+        } else {
+            extractRows(graphics);
         }
 
         for (Row row : this.children()) {
@@ -202,6 +199,13 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             graphics.setTooltipForNextFrame(this.font,
                     this.font.split(this.pendingTooltip, tooltipWidth()),
                     this.pendingTooltipX, this.pendingTooltipY);
+        }
+    }
+
+    private void extractRows(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
+        for (Row row : this.children()) {
+            row.renderHandle(graphics);
         }
     }
 
@@ -746,11 +750,11 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             return children().stream().filter(NarratableEntry.class::isInstance).map(NarratableEntry.class::cast).toList();
         }
 
-        void renderHandle(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        void renderHandle(GuiGraphicsExtractor graphics) {
             if (!canDrag()) return;
             handle().setPosition(AutoConfigList.this.getRowLeft() + indent(), getContentY());
             if (getContentY() >= AutoConfigList.this.getY() && getContentY() + HEADER_BTN <= AutoConfigList.this.getBottom()) {
-                handle().extractRenderState(graphics, mouseX, mouseY, partialTick);
+                handle().extractRenderState(graphics);
             }
         }
 
@@ -760,9 +764,9 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             }
 
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
                 graphics.text(AutoConfigList.this.font, Component.literal("⋮"), getX() + 4, getY() + 6,
-                        isFocused() || isMouseOver(mouseX, mouseY) ? accentColor() : 0xFF999999);
+                        isFocused() || isHovered() ? accentColor() : 0xFF999999);
             }
 
             @Override
@@ -790,7 +794,9 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int rowLeft = AutoConfigList.this.getRowLeft();
             int rowWidth = AutoConfigList.this.getRowWidth();
             int y = this.getContentY();
@@ -810,7 +816,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             if (AutoConfigList.this.readOnly) {
                 this.node.widget.active = false;
             }
-            this.node.widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.node.widget.extractRenderState(graphics);
 
             int labelWidth = AutoConfigList.this.font.width(this.node.label);
             boolean overLabel = mouseX >= labelX && mouseX <= labelX + labelWidth
@@ -860,7 +866,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
                 if (style != null && style.getClickEvent() != null) {
                     GuiSounds.playClick();
-                    Screen.defaultHandleClickEvent(style.getClickEvent(), Minecraft.getInstance(), screen);
+                    AutoConfigScreen.handleConfigClick(style.getClickEvent(), screen);
                     return true;
                 }
             }
@@ -910,12 +916,14 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int y = getContentY();
             int labelX = labelX();
             graphics.text(AutoConfigList.this.font, this.node.label.getVisualOrderText(), labelX, y + 6, LABEL_COLOR);
             this.toggleButton.setPosition(getRowLeft() + getRowWidth() - HEADER_BTN, y);
-            this.toggleButton.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.toggleButton.extractRenderState(graphics);
 
             if (this.node.tooltip != null && mouseX >= labelX
                     && mouseX <= labelX + AutoConfigList.this.font.width(this.node.label)
@@ -1040,7 +1048,9 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int rowLeft = AutoConfigList.this.getRowLeft();
             int rowWidth = AutoConfigList.this.getRowWidth();
             int y = this.getContentY();
@@ -1052,7 +1062,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             if (AutoConfigList.this.readOnly) {
                 this.widget.active = false;
             }
-            this.widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.widget.extractRenderState(graphics);
 
             if (this.componentLabel != null) {
                 graphics.text(AutoConfigList.this.font,
@@ -1091,7 +1101,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
                     if (style != null && style.getClickEvent() != null) {
                         GuiSounds.playClick();
-                        Screen.defaultHandleClickEvent(style.getClickEvent(), Minecraft.getInstance(), screen);
+                        AutoConfigScreen.handleConfigClick(style.getClickEvent(), screen);
                         return true;
                     }
                 }

@@ -13,7 +13,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Comparator;
@@ -113,11 +112,13 @@ final class ItemPicker extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.nextStratum();
         graphics.fill(getX() - 1, getY() - 1, getRight() + 1, getBottom() + 1, 0xFF000000);
         graphics.fill(getX(), getY(), getRight(), getBottom(), 0xFF202020);
-        this.search.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        this.search.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int hovered = hovered(mouseX, mouseY);
         for (int row = 0; row < visibleRows() && this.offset + row < this.filtered.size(); row++) {
             int index = this.offset + row;
@@ -181,13 +182,13 @@ final class ItemPicker extends AbstractWidget {
         int track = rows * ROW_HEIGHT;
         int thumb = Math.max(8, track * rows / Math.max(1, this.filtered.size()));
         double position = (y - getY() - HEADER - thumb / 2.0) / Math.max(1, track - thumb);
-        this.offset = Mth.clamp((int) Math.round(position * (this.filtered.size() - rows)),
+        this.offset = Math.clamp((int) Math.round(position * (this.filtered.size() - rows)),
                 0, Math.max(0, this.filtered.size() - rows));
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if (isMouseOver(x, y)) this.offset = Mth.clamp(this.offset - (int) Math.signum(vertical) * 3,
+        if (isMouseOver(x, y)) this.offset = Math.clamp(this.offset - (int) Math.signum(vertical) * 3,
                 0, Math.max(0, this.filtered.size() - visibleRows()));
         return true;
     }
@@ -196,7 +197,7 @@ final class ItemPicker extends AbstractWidget {
     public boolean keyPressed(KeyEvent event) {
         if (event.isEscape()) this.close.run();
         else if (event.isUp() || event.isDown()) {
-            if (!this.filtered.isEmpty()) this.selected = Mth.clamp(this.selected + (event.isUp() ? -1 : 1), 0, this.filtered.size() - 1);
+            if (!this.filtered.isEmpty()) this.selected = Math.clamp(this.selected + (event.isUp() ? -1 : 1), 0, this.filtered.size() - 1);
             revealSelected();
         } else if (event.isConfirmation()) select(this.selected);
         else this.search.keyPressed(event);

@@ -12,6 +12,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 
 public class SimpleConfigLib {
@@ -32,7 +33,7 @@ public class SimpleConfigLib {
 
     public static LiteralArgumentBuilder<CommandSourceStack> buildReloadCommand() {
         return Commands.literal("simpleconfig")
-                .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
                 .then(Commands.literal("reload").executes(ctx -> {
                     int n = reloadAll(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(

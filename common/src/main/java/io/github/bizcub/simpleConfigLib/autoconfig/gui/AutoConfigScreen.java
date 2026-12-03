@@ -32,6 +32,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -113,15 +114,11 @@ public class AutoConfigScreen extends Screen {
         this.contextMenu = null;
         this.itemPicker = null;
 
-        List<ConfigTab> tabs = new ArrayList<>();
-        groupFields().forEach((key, value) ->
-                tabs.add(new ConfigTab(key, value))
+        MenuTabBar.Builder tabs = MenuTabBar.builder(this.tabManager, this.width);
+        groupFields().forEach((key, fields) ->
+                tabs.addTab(groupLabel(key), new ConfigTab(fields))
         );
-
-        this.tabNavigationBar = this.addRenderableWidget(MenuTabBar.builder(this.tabManager, this.width)
-                .addTabs(tabs.toArray(new Tab[0]))
-                .build()
-        );
+        this.tabNavigationBar = this.addRenderableWidget(tabs.build());
 
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
 
@@ -159,16 +156,16 @@ public class AutoConfigScreen extends Screen {
         this.searchBox.setHint(Component.translatable("gui.recipebook.search_hint"));
         this.searchBox.setValue(this.search);
         this.searchBox.setResponder(this::filter);
-        this.searchBox.visible = searchVisible();
+        this.searchBox.setVisible(searchVisible());
         for (AutoConfigList list : this.lists) list.setFilter(this.search);
         repositionElements();
         updateDoneButton();
 
         if (this.readOnly) {
             this.doneButton.active = false;
-            this.doneButton.visible = false;
+            this.doneButton.setVisible(false);
             this.resetButton.active = false;
-            this.resetButton.visible = false;
+            this.resetButton.setVisible(false);
             for (AutoConfigList l : this.lists) {
                 l.setReadOnly(true);
             }
@@ -239,9 +236,9 @@ public class AutoConfigScreen extends Screen {
     public void tick() {
         if (this.pendingRequest != 0 && System.currentTimeMillis() >= this.saveDeadline) saveFailed();
         updateDoneButton();
-        if (this.searchBox != null && this.searchBox.visible != searchVisible()) {
-            this.searchBox.visible = searchVisible();
-            if (!this.searchBox.visible) {
+        if (this.searchBox != null && this.searchBox.isVisible() != searchVisible()) {
+            this.searchBox.setVisible(searchVisible());
+            if (!this.searchBox.isVisible()) {
                 this.searchBox.setValue("");
                 if (this.getFocused() == this.searchBox) this.setFocused(currentList());
             }
@@ -263,10 +260,10 @@ public class AutoConfigScreen extends Screen {
     private void toggleSearch() {
         closeActions();
         if (!SimpleConfigClient.getInstance().get().alwaysShowSearch) this.searchOpen = !this.searchOpen;
-        this.searchBox.visible = searchVisible();
-        if (!this.searchBox.visible) this.searchBox.setValue("");
+        this.searchBox.setVisible(searchVisible());
+        if (!this.searchBox.isVisible()) this.searchBox.setValue("");
         repositionElements();
-        this.setFocused(this.searchBox.visible ? this.searchBox : currentList());
+        this.setFocused(this.searchBox.isVisible() ? this.searchBox : currentList());
     }
 
     private void filter(String value) {
@@ -355,11 +352,11 @@ public class AutoConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (this.itemPicker != null) {
             this.itemPicker.updateLayout(this.width, this.height);
-            this.itemPicker.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.itemPicker.extractRenderState(graphics);
         }
 
         if (this.resetButton != null) {
@@ -439,7 +436,7 @@ public class AutoConfigScreen extends Screen {
         int y = this.height - this.layout.getFooterHeight() / 2 - 10;
         if (this.resetButton != null) this.resetButton.setPosition(8, y);
         if (this.searchButton != null) {
-            this.searchButton.setPosition(this.resetButton != null && this.resetButton.visible ? 32 : 8, y);
+            this.searchButton.setPosition(this.resetButton != null && this.resetButton.isVisible() ? 32 : 8, y);
         }
     }
 
@@ -517,11 +514,14 @@ public class AutoConfigScreen extends Screen {
         ));
     }
 
+    static void handleConfigClick(ClickEvent event, Screen screen) {
+        defaultHandleClickEvent(event, Minecraft.getInstance(), screen);
+    }
+
     private final class ConfigTab extends GridLayoutTab {
         private final AutoConfigList list;
 
-        ConfigTab(final String groupId, final List<Field> fields) {
-            super(AutoConfigScreen.this.groupLabel(groupId));
+        ConfigTab(final List<Field> fields) {
             this.list = new AutoConfigList(AutoConfigScreen.this.minecraft, AutoConfigScreen.this.width,
                     AutoConfigScreen.this.height, 0, AutoConfigScreen.this);
             AutoConfigScreen.this.lists.add(this.list);
@@ -1093,7 +1093,7 @@ public class AutoConfigScreen extends Screen {
         protected void applyValue() {
             int raw = Mth.floor(Mth.clampedLerp(this.value, this.min, this.max));
             int snapped = this.min + Math.round((raw - this.min) / (float) this.step) * this.step;
-            this.current = Mth.clamp(snapped, this.min, this.max);
+            this.current = Math.clamp(snapped, this.min, this.max);
             this.onApply.accept(this.current);
         }
     }

@@ -36,10 +36,10 @@ final class ContextMenu extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(getX() - 1, getY() - 1, getRight() + 1, getBottom() + 1, 0xFF000000);
         graphics.fill(getX(), getY(), getRight(), getBottom(), 0xFF202020);
-        int hovered = isMouseOver(mouseX, mouseY) ? (mouseY - getY() - 2) / ROW_HEIGHT : -1;
+        int hovered = isMouseOver(graphics.mouseX(), graphics.mouseY()) ? (graphics.mouseY() - getY() - 2) / ROW_HEIGHT : -1;
         for (int i = 0; i < this.actions.size(); i++) {
             var action = this.actions.get(i);
             int y = getY() + 2 + i * ROW_HEIGHT;

@@ -14,7 +14,7 @@ public class TestModFabricClientEntrypoint implements ClientModInitializer {
         TestModClient.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> TestModClient.onClientTick());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->
-                ScreenEvents.afterExtract(screen).register((current, graphics, mouseX, mouseY, tick) ->
+                ScreenEvents.afterExtract(screen).register((current, graphics) ->
                         TestModClient.renderPreview(current, graphics)));
     }
 
