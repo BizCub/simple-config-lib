@@ -2,6 +2,7 @@ package io.github.bizcub.simpleConfigLib.autoconfig.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.bizcub.simpleConfigLib.autoconfig.annotation.Color;
+import io.github.bizcub.simpleConfigLib.autoconfig.annotation.ItemSelector;
 import io.github.bizcub.simpleConfigLib.autoconfig.annotation.Slider;
 import io.github.bizcub.simpleConfigLib.client.SimpleConfigClient;
 import io.github.bizcub.simpleConfigLib.internal.GuiSounds;
@@ -654,7 +655,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         public final boolean addToFront;
         public Slider sliderCfg;
         public Color colorCfg;
-        public boolean itemSelector;
+        public ItemSelector itemSelector;
         public final Class<?> type;
         public int textMaxLength = 256;
 
@@ -999,8 +1000,8 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             int pad = depth * INDENT + HANDLE_WIDTH + HANDLE_GAP;
             String value = this.element.value;
 
-            if (model.itemSelector) {
-                this.widget = new ItemWidget(AutoConfigList.this.font, value, this::setValue,
+            if (model.itemSelector != null) {
+                this.widget = new ItemWidget(AutoConfigList.this.font, value, model.itemSelector.blocksOnly(), this::setValue,
                         picker -> {
                             if (screen instanceof AutoConfigScreen configScreen) configScreen.openItemPicker(picker);
                         });

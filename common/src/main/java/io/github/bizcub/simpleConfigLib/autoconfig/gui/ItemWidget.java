@@ -15,28 +15,34 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.function.Consumer;
 
 final class ItemWidget extends AbstractWidget {
     private final Font font;
+    private final boolean blocksOnly;
     private final Consumer<String> onChange;
     private final Consumer<ItemWidget> open;
     private String value;
     private ItemStack icon;
 
-    ItemWidget(Font font, String value, Consumer<String> onChange, Consumer<ItemWidget> open) {
+    ItemWidget(Font font, String value, boolean blocksOnly, Consumer<String> onChange, Consumer<ItemWidget> open) {
         super(0, 0, 150, 20, Component.empty());
         this.font = font;
+        this.blocksOnly = blocksOnly;
         this.onChange = onChange;
         this.open = open;
         update(value);
     }
 
     String value() { return this.value; }
+
+    boolean blocksOnly() { return this.blocksOnly; }
 
     void select(String value) {
         update(value);
@@ -45,12 +51,28 @@ final class ItemWidget extends AbstractWidget {
 
     private void update(String value) {
         this.value = value;
-        Identifier id = Identifier.tryParse(value);
-        boolean available = id != null && BuiltInRegistries.ITEM.containsKey(id);
-        Item item = available ? BuiltInRegistries.ITEM.getValue(id) : Items.BARRIER;
-        this.icon = previewStack(item);
-        setMessage(available ? previewName(item, this.icon) : Component.translatable("text.simple_config_lib.item.unavailable"));
         setTooltip(Tooltip.create(Component.literal(value)));
+        Identifier id = Identifier.tryParse(value);
+        Item item = null;
+        if (id != null) {
+            if (this.blocksOnly && BuiltInRegistries.BLOCK.containsKey(id)) {
+                var block = BuiltInRegistries.BLOCK.getValue(id);
+                if (block == Blocks.AIR) {
+                    this.icon = ItemStack.EMPTY;
+                    setMessage(block.getName());
+                    return;
+                }
+                if (block.asItem() instanceof BlockItem blockItem && blockItem.getBlock() == block) {
+                    item = blockItem;
+                }
+            } else if (!this.blocksOnly && BuiltInRegistries.ITEM.containsKey(id)) {
+                item = BuiltInRegistries.ITEM.getValue(id);
+            }
+        }
+        boolean available = item != null;
+        this.icon = previewStack(available ? item : Items.BARRIER);
+        setMessage(available ? previewName(item, this.icon) : Component.translatable(this.blocksOnly
+                ? "text.simple_config_lib.block.unavailable" : "text.simple_config_lib.item.unavailable"));
     }
 
     static ItemStack previewStack(Item item) {

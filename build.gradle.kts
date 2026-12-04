@@ -17,8 +17,7 @@ multiloader {
             addDependency(
                 dependency = "com.terraformersmc:modmenu:${getDep("modmenu")}",
                 repository = "maven.terraformersmc.com/releases",
-                configuration = "implementation",
-                excludedModules = listOf("eu.pb4")
+                configuration = "implementation"
             )
         }
     }

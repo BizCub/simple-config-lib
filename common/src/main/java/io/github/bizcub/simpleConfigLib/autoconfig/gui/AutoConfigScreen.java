@@ -701,7 +701,7 @@ public class AutoConfigScreen extends Screen {
                 };
             }
             model.textMaxLength = textMaxLength(field);
-            model.itemSelector = element == String.class && field.isAnnotationPresent(ItemSelector.class);
+            model.itemSelector = element == String.class ? field.getAnnotation(ItemSelector.class) : null;
 
             if (element == Integer.class) {
                 model.sliderCfg = sliderCfg;
@@ -849,8 +849,10 @@ public class AutoConfigScreen extends Screen {
         }
 
         if (t == String.class) {
-            if (field.isAnnotationPresent(ItemSelector.class)) {
-                return new ItemWidget(this.font, (String) field.get(config), v -> apply(config, field, v), this::openItemPicker);
+            ItemSelector itemSelector = field.getAnnotation(ItemSelector.class);
+            if (itemSelector != null) {
+                return new ItemWidget(this.font, (String) field.get(config), itemSelector.blocksOnly(),
+                        v -> apply(config, field, v), this::openItemPicker);
             }
             EditBox box = new EditBox(this.font, 0, 0, DEFAULT_WIDGET_WIDTH, 20, Component.empty());
             box.setMaxLength(Math.max(textMaxLength(field), ((String) field.get(config)).length()));

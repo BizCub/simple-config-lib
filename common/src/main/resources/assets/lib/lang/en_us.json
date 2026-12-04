@@ -36,5 +36,6 @@
     "text.simple_config_lib.remove": "Remove",
     "text.simple_config_lib.item.search": "Search items",
     "text.simple_config_lib.item.empty": "No items found",
-    "text.simple_config_lib.item.unavailable": "Item unavailable"
+    "text.simple_config_lib.item.unavailable": "Item unavailable",
+    "text.simple_config_lib.block.unavailable": "Block unavailable"
 }

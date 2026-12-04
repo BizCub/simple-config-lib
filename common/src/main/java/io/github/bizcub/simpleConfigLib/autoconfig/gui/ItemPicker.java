@@ -13,7 +13,10 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.Comparator;
 import java.util.List;
@@ -41,10 +44,18 @@ final class ItemPicker extends AbstractWidget {
         this.font = font;
         this.owner = owner;
         this.close = close;
-        this.entries = BuiltInRegistries.ITEM.stream().map(item -> {
-            String id = BuiltInRegistries.ITEM.getKey(item).toString();
-            ItemStack stack = ItemWidget.previewStack(item);
-            Component name = ItemWidget.previewName(item, stack);
+        var items = BuiltInRegistries.ITEM.stream();
+        if (owner.blocksOnly()) {
+            items = items.filter(item -> item == Items.AIR
+                    || item instanceof BlockItem blockItem && blockItem.getBlock().asItem() == item);
+        }
+        this.entries = items.map(item -> {
+            boolean airBlock = owner.blocksOnly() && item == Items.AIR;
+            String id = (owner.blocksOnly()
+                    ? BuiltInRegistries.BLOCK.getKey(airBlock ? Blocks.AIR : ((BlockItem) item).getBlock())
+                    : BuiltInRegistries.ITEM.getKey(item)).toString();
+            ItemStack stack = airBlock ? ItemStack.EMPTY : ItemWidget.previewStack(item);
+            Component name = airBlock ? Blocks.AIR.getName() : ItemWidget.previewName(item, stack);
             return new Entry(id, stack, name, (name.getString() + " " + id).toLowerCase(Locale.ROOT));
         }).sorted(Comparator.comparing(Entry::searchText)).toList();
         this.search = new EditBox(font, 0, 0, 1, 20,

@@ -36,5 +36,6 @@
     "text.simple_config_lib.remove": "Удалить",
     "text.simple_config_lib.item.search": "Поиск предметов",
     "text.simple_config_lib.item.empty": "Предметы не найдены",
-    "text.simple_config_lib.item.unavailable": "Предмет недоступен"
+    "text.simple_config_lib.item.unavailable": "Предмет недоступен",
+    "text.simple_config_lib.block.unavailable": "Блок недоступен"
 }
