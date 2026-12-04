@@ -571,14 +571,13 @@ public class AutoConfigScreen extends Screen {
                     LOGGER.error("Failed to reset config field {}", field.getName(), e);
                 }
             };
-            if (node instanceof WidgetNode widgetNode && field.isAnnotationPresent(Slider.class)
-                    && (field.getType() == int.class || field.getType() == Integer.class)) {
+            if (node instanceof WidgetNode widgetNode && hasSlider(field)) {
                 node.manualAction = () -> {
                     AutoConfigList list = currentList();
                     if (list == null) return;
                     try {
                         if (widgetNode.widget instanceof EditBox box) {
-                            if (parseElement(Integer.class, box.getValue()) == null) return;
+                            if (parseElement(boxed(field.getType()), box.getValue()) == null) return;
                             this.invalidInputs.remove(box);
                             widgetNode.widget = sliderWidget(config, field);
                         } else {
@@ -825,7 +824,7 @@ public class AutoConfigScreen extends Screen {
                             (b, v) -> apply(config, field, v));
         }
 
-        if ((t == int.class || t == Integer.class) && field.isAnnotationPresent(Slider.class)) {
+        if (hasSlider(field)) {
             return SimpleConfigClient.getInstance().get().slidersAsNumbers
                     ? numberBox(config, field) : sliderWidget(config, field);
         }
@@ -1038,7 +1037,25 @@ public class AutoConfigScreen extends Screen {
         }
     }
 
-    private IntSlider sliderWidget(final Object config, final Field field) throws IllegalAccessException {
+    private static boolean hasSlider(final Field field) {
+        Class<?> type = boxed(field.getType());
+        return (type == Integer.class && field.isAnnotationPresent(Slider.class))
+                || ((type == Float.class || type == Double.class) && field.isAnnotationPresent(DecimalSlider.class));
+    }
+
+    private AbstractSliderButton sliderWidget(final Object config, final Field field) throws IllegalAccessException {
+        Class<?> type = boxed(field.getType());
+        if (type != Integer.class) {
+            DecimalSlider slider = field.getAnnotation(DecimalSlider.class);
+            double initial = ((Number) field.get(config)).doubleValue();
+            return new DecimalSliderWidget(DEFAULT_WIDGET_WIDTH, slider, initial, value -> {
+                if (type == Float.class) {
+                    apply(config, field, (float) value);
+                } else {
+                    apply(config, field, value);
+                }
+            });
+        }
         Slider slider = field.getAnnotation(Slider.class);
         return new IntSlider(slider.min(), slider.max(), slider.step(), (Integer) field.get(config),
                 value -> apply(config, field, value));
