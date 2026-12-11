@@ -1,4 +1,4 @@
-package io.github.bizcub.test.platform;
+package io.github.bizcub.test.neoforge;
 
 import io.github.bizcub.test.main.TestModMain;
 import net.neoforged.bus.api.SubscribeEvent;

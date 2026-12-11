@@ -1,4 +1,4 @@
-package io.github.bizcub.test.platform.client;
+package io.github.bizcub.test.neoforge.client;
 
 import io.github.bizcub.test.client.TestModClient;
 import io.github.bizcub.test.main.TestModMain;

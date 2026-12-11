@@ -1,4 +1,4 @@
-package io.github.bizcub.simpleConfigLib.platform.client;
+package io.github.bizcub.simpleConfigLib.fabric.client;
 
 import io.github.bizcub.simpleConfigLib.autoconfig.network.ConfigApplyPayload;
 import io.github.bizcub.simpleConfigLib.internal.ClientHooks;

@@ -1,4 +1,4 @@
-package io.github.bizcub.test.platform.client;
+package io.github.bizcub.test.fabric.client;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

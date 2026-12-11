@@ -1,4 +1,4 @@
-package io.github.bizcub.simpleConfigLib.platform;
+package io.github.bizcub.simpleConfigLib.neoforge;
 
 import io.github.bizcub.simpleConfigLib.SimpleConfigLib;
 import io.github.bizcub.simpleConfigLib.autoconfig.ConfigHolder;

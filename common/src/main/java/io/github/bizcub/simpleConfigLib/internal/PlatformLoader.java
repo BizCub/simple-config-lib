@@ -1,11 +1,13 @@
 package io.github.bizcub.simpleConfigLib.internal;
 
+import java.util.Locale;
+
 final class PlatformLoader {
 
     private static final String LOADER = detectLoader();
 
     static <T> T create(Class<T> type, String implementation) {
-        String name = "io.github.bizcub.simpleConfigLib.platform." + implementation.formatted(LOADER);
+        String name = "io.github.bizcub.simpleConfigLib." + LOADER.toLowerCase(Locale.ROOT) + "." + implementation.formatted(LOADER);
         try {
             return type.cast(Class.forName(name, true, PlatformLoader.class.getClassLoader())
                     .getDeclaredConstructor().newInstance());

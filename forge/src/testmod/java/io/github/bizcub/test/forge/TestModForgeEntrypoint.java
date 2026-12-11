@@ -1,7 +1,7 @@
-package io.github.bizcub.test.platform;
+package io.github.bizcub.test.forge;
 
 import io.github.bizcub.test.main.TestModMain;
-import io.github.bizcub.test.platform.client.TestModForgeClientEntrypoint;
+import io.github.bizcub.test.forge.client.TestModForgeClientEntrypoint;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;

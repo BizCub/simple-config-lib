@@ -1,7 +1,7 @@
-package io.github.bizcub.simpleConfigLib.platform;
+package io.github.bizcub.simpleConfigLib.forge;
 
 import io.github.bizcub.simpleConfigLib.SimpleConfigLib;
-import io.github.bizcub.simpleConfigLib.platform.client.ForgeClientEntrypoint;
+import io.github.bizcub.simpleConfigLib.forge.client.ForgeClientEntrypoint;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;

@@ -1,4 +1,4 @@
-package io.github.bizcub.simpleConfigLib.platform.client;
+package io.github.bizcub.simpleConfigLib.neoforge.client;
 
 import io.github.bizcub.simpleConfigLib.SimpleConfigLib;
 import io.github.bizcub.simpleConfigLib.autoconfig.gui.ConfigScreens;

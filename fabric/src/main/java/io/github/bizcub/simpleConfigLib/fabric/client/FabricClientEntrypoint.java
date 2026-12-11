@@ -1,4 +1,4 @@
-package io.github.bizcub.simpleConfigLib.platform.client;
+package io.github.bizcub.simpleConfigLib.fabric.client;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

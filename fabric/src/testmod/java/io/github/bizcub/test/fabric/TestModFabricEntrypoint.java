@@ -1,4 +1,4 @@
-package io.github.bizcub.test.platform;
+package io.github.bizcub.test.fabric;
 
 import io.github.bizcub.test.main.TestModMain;
 import net.fabricmc.api.ModInitializer;
