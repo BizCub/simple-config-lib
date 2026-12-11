@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
 import io.github.bizcub.simpleConfigLib.autoconfig.annotation.AutoConfig;
+import io.github.bizcub.simpleConfigLib.autoconfig.annotation.HiddenInGui;
 import io.github.bizcub.simpleConfigLib.internal.PlatformHooks;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -175,6 +176,11 @@ public class ConfigHolder<T> {
         notifyChanges();
     }
 
+    public void resetVisibleFields() {
+        copyInto(newDefault(), this.instance, true);
+        notifyChanges();
+    }
+
     public void reset() {
         copyInto(newDefault(), this.instance);
         notifyChanges();
@@ -255,9 +261,14 @@ public class ConfigHolder<T> {
     }
 
     private void copyInto(final T source, final T target) {
+        copyInto(source, target, false);
+    }
+
+    private void copyInto(final T source, final T target, final boolean skipHidden) {
         for (Field f : this.type.getDeclaredFields()) {
             int mods = f.getModifiers();
-            if (Modifier.isStatic(mods) || Modifier.isTransient(mods)) {
+            if (Modifier.isStatic(mods) || Modifier.isTransient(mods)
+                    || (skipHidden && f.isAnnotationPresent(HiddenInGui.class))) {
                 continue;
             }
             try {

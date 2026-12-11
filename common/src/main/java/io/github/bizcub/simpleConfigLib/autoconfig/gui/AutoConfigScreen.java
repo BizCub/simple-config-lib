@@ -249,7 +249,7 @@ public class AutoConfigScreen extends Screen {
     }
 
     private void onReset() {
-        this.editing.reset();
+        this.editing.resetVisibleFields();
         this.rebuildWidgets();
     }
 
@@ -971,7 +971,7 @@ public class AutoConfigScreen extends Screen {
         List<Field> result = new ArrayList<>();
         for (Field f : type.getDeclaredFields()) {
             int mods = f.getModifiers();
-            if (Modifier.isStatic(mods) || Modifier.isTransient(mods)) {
+            if (Modifier.isStatic(mods) || Modifier.isTransient(mods) || f.isAnnotationPresent(HiddenInGui.class)) {
                 continue;
             }
             f.setAccessible(true);
