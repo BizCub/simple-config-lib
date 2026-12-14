@@ -26,7 +26,7 @@ public class SimpleConfigClient {
 
     @Tooltip
     @Slider(min = 320, max = 1000, step = 20)
-    public int editorMaxWidth = 520;
+    public int editorMaxWidth = 420;
 
     @Tooltip
     public boolean alwaysShowSearch = false;
