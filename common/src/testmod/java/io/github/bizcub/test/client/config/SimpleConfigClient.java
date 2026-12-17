@@ -31,6 +31,61 @@ public class SimpleConfigClient {
 
     public boolean testClient = false;
 
+    @ConfigGroup("dependencies")
+    public boolean effectsEnabled = true;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "effectsEnabled")
+    @Color
+    public int effectColor = 0x00FFFF;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "effectsEnabled", invert = true, hide = true)
+    public boolean showDisabledNotice = true;
+
+    @ConfigGroup("dependencies")
+    public RenderQuality effectQuality = RenderQuality.HIGH;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "effectQuality", value = {"HIGH", "ULTRA"}, hide = true)
+    public List<String> extraEffects = new ArrayList<>(List.of("bloom"));
+
+    @ConfigGroup("dependencies")
+    public String profileName = "custom";
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "profileName", value = "custom")
+    public Graphics customGraphics = new Graphics();
+
+    @ConfigGroup("dependencies")
+    @Slider(min = -10, max = 10)
+    public int offset = 0;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "offset", value = {"..-5", "5.."})
+    public boolean clampOffset = true;
+
+    @ConfigGroup("dependencies")
+    public float opacity = 0.1F;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "opacity", value = "0.1..0.9")
+    public boolean blend = true;
+
+    @ConfigGroup("dependencies")
+    public double scale = 1.0;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "scale", value = "1.0", invert = true)
+    public boolean smoothScaling = true;
+
+    @ConfigGroup("dependencies")
+    public long seed = 9007199254740993L;
+
+    @ConfigGroup("dependencies")
+    @DependsOn(field = "seed", value = "9007199254740993..")
+    public boolean largeSeed = true;
+
     @ConfigGroup("preview")
     @Slider(min = -100, max = 100)
     public int previewOffsetX = 0;

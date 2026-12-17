@@ -160,7 +160,16 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     }
 
     void refreshDependencies() {
-        if (!updateNodes(this.nodes, !this.readOnly)) return;
+        boolean visibilityChanged = updateNodes(this.nodes, !this.readOnly);
+        if (!visibilityChanged) {
+            for (Row row : this.children()) {
+                if (row instanceof ScalarElementRow scalar) {
+                    scalar.widget.active = scalar.model.enabled && !(scalar.widget instanceof StringWidget);
+                    if (!scalar.model.enabled && scalar.widget instanceof ColorWidget color) color.closePicker();
+                }
+            }
+            return;
+        }
         Row row = getFocused();
         AbstractWidget focused = row != null && row.getFocused() instanceof AbstractWidget widget ? widget : null;
         rebuild();
@@ -168,27 +177,27 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     }
 
     private boolean updateNodes(List<Node> nodes, boolean enabled) {
-        boolean changed = false;
+        boolean visibilityChanged = false;
         for (Node node : nodes) {
             boolean matches = node.dependency == null || node.dependency.matches();
             boolean hidden = !matches && node.dependency.hide();
             boolean active = enabled && matches;
-            changed |= node.hidden != hidden || node.enabled != active;
+            visibilityChanged |= node.hidden != hidden;
             node.hidden = hidden;
             node.enabled = active;
             if (node instanceof WidgetNode field) {
                 field.widget.active = active && !(field.widget instanceof StringWidget);
                 if (!active && field.widget instanceof ColorWidget color) color.closePicker();
             } else if (node instanceof GroupNode group) {
-                changed |= updateNodes(group.children, active);
+                visibilityChanged |= updateNodes(group.children, active);
             } else if (node instanceof ListNode list) {
                 list.model.enabled = active;
                 for (Element element : list.model.elements) {
-                    if (element instanceof ObjectElement object) changed |= updateNodes(object.group.children, active);
+                    if (element instanceof ObjectElement object) visibilityChanged |= updateNodes(object.group.children, active);
                 }
             }
         }
-        return changed;
+        return visibilityChanged;
     }
 
     @Override
