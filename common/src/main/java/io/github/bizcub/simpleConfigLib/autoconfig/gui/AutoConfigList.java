@@ -156,25 +156,39 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
     public void setReadOnly(boolean readOnly) {
         this.readOnly = readOnly;
-        for (Node n : this.nodes) {
-            applyReadOnly(n);
-        }
         rebuild();
     }
 
-    private void applyReadOnly(Node node) {
-        if (node instanceof WidgetNode w) {
-            w.widget.active = false;
-        } else if (node instanceof GroupNode g) {
-            for (Node c : g.children) applyReadOnly(c);
-        } else if (node instanceof ListNode l) {
-            l.model.editable = false;
-            for (Element e : l.model.elements) {
-                if (e instanceof ObjectElement oe) {
-                    for (Node c : oe.group.children) applyReadOnly(c);
+    void refreshDependencies() {
+        if (!updateNodes(this.nodes, !this.readOnly)) return;
+        Row row = getFocused();
+        AbstractWidget focused = row != null && row.getFocused() instanceof AbstractWidget widget ? widget : null;
+        rebuild();
+        if (focused != null && focused.active && this.screen.getFocused() == this) focusWidget(focused);
+    }
+
+    private boolean updateNodes(List<Node> nodes, boolean enabled) {
+        boolean changed = false;
+        for (Node node : nodes) {
+            boolean matches = node.dependency == null || node.dependency.matches();
+            boolean hidden = !matches && node.dependency.hide();
+            boolean active = enabled && matches;
+            changed |= node.hidden != hidden || node.enabled != active;
+            node.hidden = hidden;
+            node.enabled = active;
+            if (node instanceof WidgetNode field) {
+                field.widget.active = active && !(field.widget instanceof StringWidget);
+                if (!active && field.widget instanceof ColorWidget color) color.closePicker();
+            } else if (node instanceof GroupNode group) {
+                changed |= updateNodes(group.children, active);
+            } else if (node instanceof ListNode list) {
+                list.model.enabled = active;
+                for (Element element : list.model.elements) {
+                    if (element instanceof ObjectElement object) changed |= updateNodes(object.group.children, active);
                 }
             }
         }
+        return changed;
     }
 
     @Override
@@ -466,6 +480,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
     void rebuild() {
         final double scroll = this.scrollAmount();
+        updateNodes(this.nodes, !this.readOnly);
         this.clearEntries();
         for (Node n : this.nodes) {
             addNode(n, 0, false, 0);
@@ -478,6 +493,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     }
 
     private boolean matches(Node node) {
+        if (node.hidden) return false;
         if (this.filter.isEmpty() || matches(node.label) || matches(node.tooltip)) return true;
         if (node instanceof GroupNode group) return group.children.stream().anyMatch(this::matches);
         if (node instanceof ListNode list) return list.model.elements.stream().anyMatch(this::matches);
@@ -491,7 +507,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     }
 
     private void addNode(final Node node, final int depth, final boolean showAll, final int inset) {
-        if (!showAll && !matches(node)) return;
+        if (node.hidden || !showAll && !matches(node)) return;
         boolean showChildren = showAll || matches(node.label);
         if (node instanceof WidgetNode widget) {
             addRow(new WidgetRow(widget, depth), inset);
@@ -528,7 +544,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
     private List<AutoConfigScreen.RowAction> nodeActions(Node node) {
         List<AutoConfigScreen.RowAction> actions = new ArrayList<>();
-        if (this.readOnly) return actions;
+        if (!node.enabled) return actions;
         if (node.resetAction != null) actions.add(new AutoConfigScreen.RowAction(
                 "text.simple_config_lib.reset_value", node.resetAction, true));
         if (node.manualAction != null) {
@@ -543,7 +559,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
     private List<AutoConfigScreen.RowAction> elementActions(ListModel model, int index) {
         List<AutoConfigScreen.RowAction> actions = new ArrayList<>();
-        if (this.readOnly) return actions;
+        if (!model.enabled) return actions;
         if (model.sliderCfg != null && model.elements.get(index) instanceof ScalarElement scalar) {
             boolean manual = scalar.manualInput;
             boolean valid = !manual || AutoConfigScreen.parseElement(Integer.class, scalar.value) != null;
@@ -629,6 +645,9 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     }
 
     public abstract static class Node {
+        FieldDependency dependency;
+        boolean enabled = true;
+        boolean hidden;
         public Component label;
         public Component tooltip;
         public Runnable resetAction;
@@ -651,6 +670,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     public static final class ListModel {
         Runnable applyAction;
         public boolean editable;
+        boolean enabled = true;
         public boolean expanded;
         public final boolean addToFront;
         public Slider sliderCfg;
@@ -721,7 +741,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
         boolean canDrag() {
             return !AutoConfigList.this.readOnly && AutoConfigList.this.filter.isEmpty()
-                    && model() != null && model().editable;
+                    && model() != null && model().enabled && model().editable;
         }
 
         DragHandle handle() {
@@ -849,6 +869,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
         @Override
         public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+            if (!this.node.enabled) return false;
             if (this.node.widget instanceof ColorWidget cw && cw.isOverPicker(mouseButtonEvent.x(), mouseButtonEvent.y())) {
                 return cw.mouseClicked(mouseButtonEvent, doubleClick);
             }
@@ -877,7 +898,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
         @Override
         public List<? extends GuiEventListener> children() {
-            return rowWidgets(this.node.widget);
+            return this.node.enabled ? rowWidgets(this.node.widget) : List.of();
         }
     }
 
@@ -963,7 +984,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         protected List<AutoConfigScreen.RowAction> actions() {
             ListNode list = (ListNode) this.node;
             List<AutoConfigScreen.RowAction> result = nodeActions(list);
-            if (!AutoConfigList.this.readOnly && list.model.editable) result.add(
+            if (list.enabled && list.model.editable) result.add(
                     new AutoConfigScreen.RowAction("text.simple_config_lib.add", () -> addElement(list.model,
                             list.model.addToFront ? 0 : list.model.elements.size()), true));
             return result;
@@ -1037,6 +1058,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
                 });
                 this.widget = box;
             }
+            if (!model.enabled) this.widget.active = false;
         }
 
         private void setValue(String value) {
@@ -1089,6 +1111,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
         @Override
         public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+            if (!this.model.enabled) return false;
             if (this.widget instanceof ColorWidget cw && cw.isOverPicker(mouseButtonEvent.x(), mouseButtonEvent.y())) {
                 return cw.mouseClicked(mouseButtonEvent, doubleClick);
             }
@@ -1121,7 +1144,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
         @Override
         public List<? extends GuiEventListener> children() {
-            return rowWidgets(this.widget);
+            return this.model.enabled ? rowWidgets(this.widget) : List.of();
         }
     }
 

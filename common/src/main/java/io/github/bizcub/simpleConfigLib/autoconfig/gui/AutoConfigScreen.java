@@ -174,7 +174,10 @@ public class AutoConfigScreen extends Screen {
         repositionElements();
     }
 
+    private boolean dependenciesDirty;
+
     public void markDirty() {
+        this.dependenciesDirty = true;
         this.invalidInputs.removeIf(box -> this.lists.stream().noneMatch(list -> list.containsWidget(box)));
         this.invalidListValues = false;
         for (AutoConfigList list : this.lists) list.commitElements();
@@ -234,6 +237,10 @@ public class AutoConfigScreen extends Screen {
 
     @Override
     public void tick() {
+        if (this.dependenciesDirty) {
+            this.dependenciesDirty = false;
+            for (AutoConfigList list : this.lists) list.refreshDependencies();
+        }
         if (this.pendingRequest != 0 && System.currentTimeMillis() >= this.saveDeadline) saveFailed();
         updateDoneButton();
         if (this.searchBox != null && this.searchBox.isVisible() != searchVisible()) {
@@ -555,6 +562,7 @@ public class AutoConfigScreen extends Screen {
 
     private Node buildNode(final Object config, final Field field, final String fieldPrefix) {
         Node node = buildFieldNode(config, field, fieldPrefix);
+        if (node != null) node.dependency = FieldDependency.create(config, field);
         if (node != null && field.getType() != Component.class) {
             node.resetAction = () -> {
                 try {
