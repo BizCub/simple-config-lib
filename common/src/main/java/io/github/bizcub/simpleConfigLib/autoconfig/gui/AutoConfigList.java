@@ -226,6 +226,26 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         }
     }
 
+    @Override
+    protected void extractListBackground(GuiGraphicsExtractor graphics) {
+        if (!(this.screen instanceof AutoConfigScreen)) super.extractListBackground(graphics);
+    }
+
+    @Override
+    protected void extractListSeparators(GuiGraphicsExtractor graphics) {
+        if (!(this.screen instanceof AutoConfigScreen configScreen) || configScreen.searchVisible()) {
+            super.extractListSeparators(graphics);
+            return;
+        }
+        graphics.enableScissor(getX(), getY(), getRight(), this.screen.height);
+        try {
+            super.extractListSeparators(graphics);
+        } finally {
+            graphics.disableScissor();
+        }
+    }
+
+
     private void extractRows(GuiGraphicsExtractor graphics) {
         super.extractWidgetRenderState(graphics);
         for (Row row : this.children()) {

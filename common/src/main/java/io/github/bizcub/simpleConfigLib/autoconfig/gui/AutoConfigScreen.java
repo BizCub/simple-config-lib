@@ -22,6 +22,7 @@ import io.github.bizcub.simpleConfigLib.internal.network.NetworkClient;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.tabs.*;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -29,6 +30,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -260,7 +262,7 @@ public class AutoConfigScreen extends Screen {
         this.rebuildWidgets();
     }
 
-    private boolean searchVisible() {
+    boolean searchVisible() {
         return this.searchOpen || SimpleConfigClient.getInstance().get().alwaysShowSearch;
     }
 
@@ -356,6 +358,14 @@ public class AutoConfigScreen extends Screen {
     private AutoConfigList currentList() {
         Tab tab = this.tabManager.getCurrentTab();
         return tab instanceof ConfigTab ct ? ct.list() : null;
+    }
+
+    @Override
+    protected void extractMenuBackground(GuiGraphicsExtractor graphics) {
+        int tabBottom = this.tabNavigationBar.getRectangle().bottom();
+        graphics.blit(GuiPipeline.TEXTURED, CreateWorldScreen.TAB_HEADER_BACKGROUND,
+                0, 0, 0, 0, this.width, tabBottom, 16, 16);
+        extractMenuBackground(graphics, 0, tabBottom, this.width, this.height);
     }
 
     @Override
