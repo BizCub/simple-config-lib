@@ -10,8 +10,6 @@ The main goal of the project is to free developers from routinely implementing a
 
 > Detailed documentation is available in the wiki: [Simple Config Lib Wiki](https://github.com/BizCub/simple-config-lib/wiki)
 
-![Test configuration screen](https://github.com/user-attachments/assets/390a91ea-a72d-4919-bd19-a7c7ab26b434)
-
 ---
 
 ## Purpose
@@ -32,7 +30,7 @@ This approach lets developers focus on the mod's functionality rather than on th
 ## Who It's For
 
 - **Mod developers** — it is intended for those who want to give users a convenient settings screen without spending time implementing the interface and file handling themselves.
-- **Players** — the library is a dependency and is usually installed because another mod requires it. It needs no separate configuration and simply ensures that the settings of other mods work correctly.
+- **Players** — the library is a dependency and is usually installed because another mod requires it. Players can also customize the [editor settings](https://github.com/BizCub/simple-config-lib/wiki/Editor-Settings).
 
 ---
 
@@ -44,9 +42,12 @@ This approach lets developers focus on the mod's functionality rather than on th
 - Consistent behavior across all supported loaders.
 - Automatic localization based on the configuration structure.
 - A rich set of interface elements for representing various data types.
-- A set of client-side helper utilities that simplify creating screens. Like the configuration itself, these utilities can be used independently of the game version.
+- Search settings with **Ctrl+F** and choose items or blocks from a searchable grid of icons.
+- Right-click a setting to reset it or enter an exact slider value. Drag list entries to reorder them.
+- Decimal sliders, text length limits, and options that can be disabled or hidden based on other settings.
+- Live previews of client settings with the option to discard changes.
 - Server-side configurations synchronized across the network: a config marked as server-side is stored on the server, sent to every player on join, and shown to clients as read-only unless they have operator permissions.
-- A loader- and version-independent networking layer: describe a packet as a plain Java record and register it once — the library builds the codec, registers it on every loader, and handles sending in both directions.
+- Server and common settings are edited in a draft. The editor shows the save result and keeps changes available for retry if saving fails.
 
 ---
 
@@ -59,16 +60,16 @@ On the **Fabric** loader, **Fabric API** must be installed additionally for the 
 ## FAQ
 
 **Do players need to install the library?**
-Only if another mod requires it. Simple Config Lib is a dependency and needs no separate configuration — it simply makes the settings of the mods that use it work.
+Install it if another mod requires it or offers optional settings through Simple Config Lib. No initial setup is required.
 
 **Can the library be added to modpacks?**
 Yes. The library can be included in modpacks as long as a link to its original page is provided.
 
 **Does the library conflict with other mods?**
-No. Simple Config Lib does not interfere with other mods and does not conflict with them.
+If you encounter a compatibility issue, please report it on [GitHub](https://github.com/BizCub/simple-config-lib/issues) with the affected mods and their versions.
 
 **Do I need to write different code for different versions and loaders?**
-No. Both the configuration and the helper utilities are designed to be used independently of the game version and loader — the same code works everywhere.
+You can share configuration classes across loaders. [Screen registration](https://github.com/BizCub/simple-config-lib/wiki/Opening-the-Screen) depends on the loader and Minecraft version.
 
 **Where do I report bugs and suggestions?**
 Bugs and suggestions can be reported on GitHub.
