@@ -6,14 +6,10 @@
 
 See the [Simple Config Lib Wiki](https://github.com/BizCub/simple-config-lib/wiki) for documentation and code examples.
 
----
-
 ## Who It's For
 
 - **Mod developers** can define settings once and let the library build the screen and handle file storage.
 - **Players** can change settings in supported mods and customize the [editor](https://github.com/BizCub/simple-config-lib/wiki/Editor-Settings).
-
----
 
 ## Features
 
@@ -26,13 +22,9 @@ See the [Simple Config Lib Wiki](https://github.com/BizCub/simple-config-lib/wik
 - Server-side configurations synchronized across the network: a config marked as server-side is stored on the server, sent to every player on join, and shown to clients as read-only unless they have operator permissions.
 - Server and common settings are edited in a draft. The editor shows the save result and keeps changes available for retry if saving fails.
 
----
-
 ## Dependencies
 
 **Fabric** requires **Fabric API**. **Forge** and **NeoForge** need no additional dependencies.
-
----
 
 ## FAQ
 
@@ -50,8 +42,6 @@ You can share configuration classes across loaders. [Screen registration](https:
 
 **Where do I report bugs and suggestions?**
 [Report a bug or suggest a feature on GitHub](https://github.com/BizCub/simple-config-lib/issues).
-
----
 
 ## Project Status
 
