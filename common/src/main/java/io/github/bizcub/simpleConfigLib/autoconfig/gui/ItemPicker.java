@@ -10,15 +10,11 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.core.registries.BuiltInRegistries;
+import io.github.bizcub.simpleConfigLib.autoconfig.selector.SelectorIcon;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 
-import java.util.Comparator;
+import java.util.ArrayList;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -37,38 +33,28 @@ final class ItemPicker extends AbstractWidget {
     private int offset;
     private boolean scrolling;
 
-    private record Entry(String id, ItemStack stack, Component name, String searchText) {}
+    private record Entry(String id, SelectorIcon icon, Component name, String searchText) {}
 
     ItemPicker(Font font, ItemWidget owner, Runnable close, int screenWidth, int screenHeight) {
         super(0, 0, 0, 0, Component.empty());
         this.font = font;
         this.owner = owner;
         this.close = close;
-        var items = BuiltInRegistries.ITEM.stream();
-        if (owner.blocksOnly()) {
-            items = items.filter(item -> item == Items.AIR
-                    || item instanceof BlockItem blockItem && blockItem.getBlock().asItem() == item);
-        }
-        this.entries = items.map(item -> {
-            boolean airBlock = owner.blocksOnly() && item == Items.AIR;
-            String id = (owner.blocksOnly()
-                    ? BuiltInRegistries.BLOCK.getKey(airBlock ? Blocks.AIR : ((BlockItem) item).getBlock())
-                    : BuiltInRegistries.ITEM.getKey(item)).toString();
-            ItemStack stack = airBlock ? ItemStack.EMPTY : ItemWidget.previewStack(item);
-            Component name = airBlock ? Blocks.AIR.getName() : ItemWidget.previewName(item, stack);
-            return new Entry(id, stack, name, (name.getString() + " " + id).toLowerCase(Locale.ROOT));
-        }).sorted(Comparator.comparing(Entry::searchText)).toList();
+        this.entries = owner.provider().entries().stream()
+                .map(entry -> new Entry(entry.value(), entry.icon(), entry.name(),
+                        (entry.name().getString() + " " + entry.value()).toLowerCase(Locale.ROOT)))
+                .toList();
         this.search = new EditBox(font, 0, 0, 1, 20,
-                Component.translatable("text.simple_config_lib.item.search"));
+                Component.translatable("gui.recipebook.search_hint"));
         this.search.setHint(Component.translatable("gui.recipebook.search_hint"));
         this.search.setMaxLength(256);
         this.search.setResponder(this::filter);
         this.search.setFocused(true);
         filter("");
         updateLayout(screenWidth, screenHeight);
-        Identifier currentId = Identifier.tryParse(owner.value());
-        for (int i = 0; currentId != null && i < this.filtered.size(); i++) {
-            if (this.filtered.get(i).id().equals(currentId.toString())) { this.selected = i; break; }
+        String currentId = owner.entry().value();
+        for (int i = 0; i < this.filtered.size(); i++) {
+            if (this.filtered.get(i).id().equals(currentId)) { this.selected = i; break; }
         }
         revealSelected();
     }
@@ -104,7 +90,15 @@ final class ItemPicker extends AbstractWidget {
 
     private void filter(String query) {
         String text = query.trim().toLowerCase(Locale.ROOT);
-        this.filtered = this.entries.stream().filter(entry -> entry.searchText().contains(text)).toList();
+        this.filtered = new ArrayList<>();
+        boolean exact = false;
+        for (Entry entry : this.entries) {
+            if (entry.searchText().contains(text)) this.filtered.add(entry);
+            if (entry.id().equals(query)) exact = true;
+        }
+        if (!exact && !text.isEmpty() && this.owner.provider().allowCustomValues()) {
+            this.filtered.add(new Entry(query, null, Component.literal(query), text));
+        }
         this.selected = this.filtered.isEmpty() ? -1 : 0;
         this.offset = 0;
     }
@@ -138,11 +132,11 @@ final class ItemPicker extends AbstractWidget {
             if (index == hovered || (hovered < 0 && index == this.selected)) {
                 graphics.fill(getX() + 2, y, getRight() - 6, y + ROW_HEIGHT, 0xFF404040);
             }
-            ItemWidget.renderIcon(graphics, this.font, entry.stack(), getX() + 4, y + 2);
+            ItemWidget.renderIcon(graphics, this.font, entry.icon(), getX() + 4, y + 2);
             graphics.text(this.font, this.font.plainSubstrByWidth(entry.name().getString(), Math.max(0, getWidth() - 32)),
                     getX() + 24, y + 6, 0xFFFFFFFF);
         }
-        if (this.filtered.isEmpty()) graphics.text(this.font, Component.translatable("text.simple_config_lib.item.empty"),
+        if (this.filtered.isEmpty()) graphics.text(this.font, Component.translatable("text.simple_config_lib.selector.empty"),
                 getX() + 6, getY() + HEADER + 6, 0xFFAAAAAA);
         int rows = visibleRows();
         if (rows > 0 && this.filtered.size() > rows) {

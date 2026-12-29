@@ -42,7 +42,8 @@ This approach lets developers focus on the mod's functionality rather than on th
 - Consistent behavior across all supported loaders.
 - Automatic localization based on the configuration structure.
 - A rich set of interface elements for representing various data types.
-- Search settings with **Ctrl+F** and choose items or blocks from a searchable grid of icons.
+- Search settings with **Ctrl+F**. Find items, blocks, or custom options by name or ID in dropdowns with icons.
+- List entries can show translated names that update as you type.
 - Right-click a setting to reset it or enter an exact slider value. Drag list entries to reorder them.
 - Decimal sliders, text length limits, and options that can be disabled or hidden based on other settings.
 - Live previews of client settings with the option to discard changes.

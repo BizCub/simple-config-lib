@@ -10,4 +10,6 @@ public @interface ListConfig {
     boolean addToFront() default false;
     boolean editable() default true;
     boolean translateElements() default false;
+    String elementNameField() default "";
+    String elementNamePrefix() default "";
 }

@@ -718,7 +718,7 @@ public class AutoConfigScreen extends Screen {
                 };
             }
             model.textMaxLength = textMaxLength(field);
-            model.itemSelector = element == String.class ? field.getAnnotation(ItemSelector.class) : null;
+            model.selector = element == String.class ? ItemWidget.providerFor(field) : null;
 
             if (element == Integer.class) {
                 model.sliderCfg = sliderCfg;
@@ -814,7 +814,19 @@ public class AutoConfigScreen extends Screen {
         GroupNode g = new GroupNode();
         g.label = elementLabel(ownerField, element, translateElements);
         g.expanded = expandElements;
+        ListConfig list = ownerField.getAnnotation(ListConfig.class);
         for (Field cf : instanceFields(element)) {
+            if (list != null && cf.getType() == String.class && cf.getName().equals(list.elementNameField())
+                    && cf.trySetAccessible()) {
+                g.elementNamePrefix = list.elementNamePrefix();
+                g.elementName = () -> {
+                    try {
+                        return (String) cf.get(obj);
+                    } catch (IllegalAccessException ignored) {
+                        return null;
+                    }
+                };
+            }
             Node child = buildNode(obj, cf, ownerField.getName());
             if (child != null) {
                 g.children.add(child);
@@ -866,9 +878,9 @@ public class AutoConfigScreen extends Screen {
         }
 
         if (t == String.class) {
-            ItemSelector itemSelector = field.getAnnotation(ItemSelector.class);
-            if (itemSelector != null) {
-                return new ItemWidget(this.font, (String) field.get(config), itemSelector.blocksOnly(),
+            var selector = ItemWidget.providerFor(field);
+            if (selector != null) {
+                return new ItemWidget(this.font, (String) field.get(config), selector,
                         v -> apply(config, field, v), this::openItemPicker);
             }
             EditBox box = new EditBox(this.font, 0, 0, DEFAULT_WIDGET_WIDTH, 20, Component.empty());

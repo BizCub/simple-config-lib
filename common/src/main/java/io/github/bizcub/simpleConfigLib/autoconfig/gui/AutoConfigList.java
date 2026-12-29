@@ -2,7 +2,7 @@ package io.github.bizcub.simpleConfigLib.autoconfig.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.bizcub.simpleConfigLib.autoconfig.annotation.Color;
-import io.github.bizcub.simpleConfigLib.autoconfig.annotation.ItemSelector;
+import io.github.bizcub.simpleConfigLib.autoconfig.selector.StringSelectorProvider;
 import io.github.bizcub.simpleConfigLib.autoconfig.annotation.Slider;
 import io.github.bizcub.simpleConfigLib.client.SimpleConfigClient;
 import io.github.bizcub.simpleConfigLib.internal.GuiSounds;
@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.HoverEvent;
@@ -523,7 +524,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
     private boolean matches(Node node) {
         if (node.hidden) return false;
-        if (this.filter.isEmpty() || matches(node.label) || matches(node.tooltip)) return true;
+        if (this.filter.isEmpty() || matches(node.displayLabel()) || matches(node.tooltip)) return true;
         if (node instanceof GroupNode group) return group.children.stream().anyMatch(this::matches);
         if (node instanceof ListNode list) return list.model.elements.stream().anyMatch(this::matches);
         return false;
@@ -537,7 +538,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
 
     private void addNode(final Node node, final int depth, final boolean showAll, final int inset) {
         if (node.hidden || !showAll && !matches(node)) return;
-        boolean showChildren = showAll || matches(node.label);
+        boolean showChildren = showAll || matches(node.displayLabel());
         if (node instanceof WidgetNode widget) {
             addRow(new WidgetRow(widget, depth), inset);
         } else if (node instanceof GroupNode group) {
@@ -680,6 +681,10 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         public Component label;
         public Component tooltip;
         public Runnable resetAction;
+
+        Component displayLabel() {
+            return label;
+        }
         public Runnable manualAction;
     }
 
@@ -690,6 +695,28 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
     public static final class GroupNode extends Node {
         public final List<Node> children = new ArrayList<>();
         public boolean expanded;
+        Supplier<String> elementName;
+        String elementNamePrefix;
+        private String lastName;
+        private Component namedLabel;
+
+        @Override
+        Component displayLabel() {
+            if (elementName == null) return label;
+            String name = elementName.get();
+            if (name == null || name.isBlank()) return label;
+            if (!name.equals(lastName)) {
+                lastName = name;
+                String key = elementNamePrefix + name;
+                Language language = Language.getInstance();
+                if (!elementNamePrefix.isEmpty() && language.has(key)) {
+                    namedLabel = Component.translatable(key);
+                } else {
+                    namedLabel = language.has(name) ? Component.translatable(name) : Component.literal(name);
+                }
+            }
+            return namedLabel;
+        }
     }
 
     public static final class ListNode extends Node {
@@ -704,7 +731,7 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
         public final boolean addToFront;
         public Slider sliderCfg;
         public Color colorCfg;
-        public ItemSelector itemSelector;
+        public StringSelectorProvider selector;
         public final Class<?> type;
         public int textMaxLength = 256;
 
@@ -972,12 +999,15 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             int mouseY = graphics.mouseY();
             int y = getContentY();
             int labelX = labelX();
-            graphics.text(AutoConfigList.this.font, this.node.label.getVisualOrderText(), labelX, y + 6, LABEL_COLOR);
+            Component label = this.node.displayLabel();
+            graphics.enableScissor(labelX, y, getRowLeft() + getRowWidth() - HEADER_BTN, y + 20);
+            graphics.text(AutoConfigList.this.font, label.getVisualOrderText(), labelX, y + 6, LABEL_COLOR);
+            graphics.disableScissor();
             this.toggleButton.setPosition(getRowLeft() + getRowWidth() - HEADER_BTN, y);
             this.toggleButton.extractRenderState(graphics);
 
             if (this.node.tooltip != null && mouseX >= labelX
-                    && mouseX <= labelX + AutoConfigList.this.font.width(this.node.label)
+                    && mouseX <= labelX + AutoConfigList.this.font.width(label)
                     && mouseY >= y && mouseY <= y + HEADER_BTN) {
                 graphics.setTooltipForNextFrame(AutoConfigList.this.font,
                         AutoConfigList.this.font.split(this.node.tooltip, tooltipWidth()), mouseX, mouseY);
@@ -1050,8 +1080,8 @@ public class AutoConfigList extends ContainerObjectSelectionList<AutoConfigList.
             int pad = depth * INDENT + HANDLE_WIDTH + HANDLE_GAP;
             String value = this.element.value;
 
-            if (model.itemSelector != null) {
-                this.widget = new ItemWidget(AutoConfigList.this.font, value, model.itemSelector.blocksOnly(), this::setValue,
+            if (model.selector != null) {
+                this.widget = new ItemWidget(AutoConfigList.this.font, value, model.selector, this::setValue,
                         picker -> {
                             if (screen instanceof AutoConfigScreen configScreen) configScreen.openItemPicker(picker);
                         });
