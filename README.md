@@ -2,46 +2,22 @@
 
 # Simple Config Lib
 
-**Simple Config Lib** is a library for Minecraft mods designed to handle settings. It lets a developer describe a configuration with an ordinary Java class, after which the library automatically builds an in-game settings screen and takes care of saving and loading the data.
+**Simple Config Lib** generates an in-game settings screen from a Java class and saves the settings in JSON files. The same configuration class works on **Fabric**, **Forge** and **NeoForge**.
 
-The main goal of the project is to free developers from routinely implementing a settings system and to provide a single, predictable result across all supported platforms.
-
-> The library supports the **Fabric**, **Forge**, and **NeoForge** loaders.
-
-> Detailed documentation is available in the wiki: [Simple Config Lib Wiki](https://github.com/BizCub/simple-config-lib/wiki)
-
----
-
-## Purpose
-
-The library provides a unified way to work with mod settings, covering configuration description, storage, and display.
-
-Simple Config Lib offers a single approach to solving this task:
-
-- the configuration is described once as a class;
-- the settings screen is generated automatically;
-- data is saved and loaded without any additional code;
-- behavior stays identical on Fabric, Forge, and NeoForge.
-
-This approach lets developers focus on the mod's functionality rather than on the infrastructure behind its settings.
+See the [Simple Config Lib Wiki](https://github.com/BizCub/simple-config-lib/wiki) for documentation and code examples.
 
 ---
 
 ## Who It's For
 
-- **Mod developers** — it is intended for those who want to give users a convenient settings screen without spending time implementing the interface and file handling themselves.
-- **Players** — the library is a dependency and is usually installed because another mod requires it. Players can also customize the [editor settings](https://github.com/BizCub/simple-config-lib/wiki/Editor-Settings).
+- **Mod developers** can define settings once and let the library build the screen and handle file storage.
+- **Players** can change settings in supported mods and customize the [editor](https://github.com/BizCub/simple-config-lib/wiki/Editor-Settings).
 
 ---
 
 ## Features
 
-- Configuration described at the class level with automatic generation of the settings screen.
-- A ready-made settings screen that can be obtained with a single call right after describing the configuration — the library handles building the interface.
-- Automatic saving and loading of values without any manual file handling.
-- Consistent behavior across all supported loaders.
-- Automatic localization based on the configuration structure.
-- A rich set of interface elements for representing various data types.
+- Automatic translation keys based on the configuration structure.
 - Search settings with **Ctrl+F**. Find items, blocks, or custom options by name or ID in dropdowns with icons.
 - List entries can show translated names that update as you type.
 - Right-click a setting to reset it or enter an exact slider value. Drag list entries to reorder them.
@@ -52,9 +28,9 @@ This approach lets developers focus on the mod's functionality rather than on th
 
 ---
 
-## Installation
+## Dependencies
 
-On the **Fabric** loader, **Fabric API** must be installed additionally for the library to work. On **Forge** and **NeoForge**, no additional dependencies are required.
+**Fabric** requires **Fabric API**. **Forge** and **NeoForge** need no additional dependencies.
 
 ---
 
@@ -73,12 +49,22 @@ If you encounter a compatibility issue, please report it on [GitHub](https://git
 You can share configuration classes across loaders. [Screen registration](https://github.com/BizCub/simple-config-lib/wiki/Opening-the-Screen) depends on the loader and Minecraft version.
 
 **Where do I report bugs and suggestions?**
-Bugs and suggestions can be reported on GitHub.
+[Report a bug or suggest a feature on GitHub](https://github.com/BizCub/simple-config-lib/issues).
 
 ---
 
 ## Project Status
 
-Simple Config Lib was originally created for my own projects. I had to take it on because many existing libraries stopped supporting Forge on the newest versions of Minecraft.
+I created Simple Config Lib for my own mods when many other configuration libraries stopped supporting Forge on newer Minecraft releases.
 
-The project is open and continues to develop: the feature set will expand, and any bugs found will be fixed.
+I still maintain the library and add new features.
+
+<!-- BEGIN: support -->
+
+## Support
+
+If you enjoy my projects, consider supporting their development!
+
+[![Support me on Ko-fi](https://i.postimg.cc/SQ5ZLKg5/support-me-on-kofi-beige.png)](https://ko-fi.com/X8X71FI3YO)
+
+<!-- END: support -->
