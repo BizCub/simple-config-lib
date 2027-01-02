@@ -24,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.tabs.*;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -340,19 +341,46 @@ public class AutoConfigScreen extends Screen {
         return this.holder.getMeta().snakeCaseKeys() ? KeyFormatter.toSnakeCase(raw) : raw;
     }
 
-    private Map<String, List<Field>> groupFields() {
-        Map<String, List<Field>> groups = new LinkedHashMap<>();
+    private Map<String, List<Member>> groupFields() {
+        Map<String, List<Member>> groups = new LinkedHashMap<>();
         groups.put(DEFAULT_GROUP, new ArrayList<>());
         for (Field field : instanceFields(this.holder.type())) {
             ConfigGroup group = field.getAnnotation(ConfigGroup.class);
             String key = group != null ? group.value() : DEFAULT_GROUP;
             groups.computeIfAbsent(key, k -> new ArrayList<>()).add(field);
         }
+        for (Method method : this.holder.type().getDeclaredMethods()) {
+            if (!method.isAnnotationPresent(io.github.bizcub.simpleConfigLib.autoconfig.annotation.Button.class)) continue;
+            if (Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 0
+                    || method.getReturnType() != void.class || !method.trySetAccessible()) {
+                LOGGER.warn("Skipping invalid config button {}", method);
+                continue;
+            }
+            groups.get(DEFAULT_GROUP).add(method);
+        }
+        ConfigOrder.sort(this.holder.type(), groups.get(DEFAULT_GROUP));
 
         if (groups.get(DEFAULT_GROUP).isEmpty()) {
             groups.remove(DEFAULT_GROUP);
         }
         return groups;
+    }
+
+    private WidgetNode buildButton(Method method) {
+        String name = method.getName();
+        String key = "text." + this.holder.getMeta().name() + ".option." + key(name);
+        boolean translate = this.holder.getMeta().translate();
+        WidgetNode node = new WidgetNode();
+        node.label = translate ? Component.translatable(key) : Component.literal(KeyFormatter.humanize(name));
+        Component caption = translate ? Component.translatable(key + ".button") : node.label;
+        node.widget = Button.builder(caption, button -> {
+            try {
+                method.invoke(this.editing.get());
+            } catch (ReflectiveOperationException e) {
+                LOGGER.error("Failed to run config button {}", method, e);
+            }
+        }).build();
+        return node;
     }
 
     private AutoConfigList currentList() {
@@ -538,12 +566,13 @@ public class AutoConfigScreen extends Screen {
     private final class ConfigTab extends GridLayoutTab {
         private final AutoConfigList list;
 
-        ConfigTab(final List<Field> fields) {
+        ConfigTab(final List<Member> fields) {
             this.list = new AutoConfigList(AutoConfigScreen.this.minecraft, AutoConfigScreen.this.width,
                     AutoConfigScreen.this.height, 0, AutoConfigScreen.this);
             AutoConfigScreen.this.lists.add(this.list);
-            for (Field field : fields) {
-                Node node = AutoConfigScreen.this.buildNode(AutoConfigScreen.this.editing.get(), field);
+            for (Member member : fields) {
+                Node node = member instanceof Method method ? buildButton(method)
+                        : buildNode(AutoConfigScreen.this.editing.get(), (Field) member);
                 if (node != null) {
                     this.list.addNode(node);
                 }
